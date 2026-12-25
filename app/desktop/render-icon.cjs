@@ -1,0 +1,6 @@
+// electron render-icon.cjs <out folder>: icon.ico (16..256) and icon.png
+const {app,BrowserWindow}=require('electron'),fs=require('fs'),path=require('path');app.disableHardwareAcceleration();app.setPath('userData',path.join(process.argv[2],'tmp-icon'));
+app.whenReady().then(async()=>{const {icon}=await import('./icon.svg.mjs'),out=process.argv[2],w=new BrowserWindow({show:false});await w.loadURL('data:text/html,<body>');
+ const png=async s=>Buffer.from((await w.webContents.executeJavaScript(`(async()=>{const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(${JSON.stringify(icon(s<=32))});i.width=i.height=${s};await i.decode();const c=document.createElement('canvas');c.width=c.height=${s};c.getContext('2d').drawImage(i,0,0,${s},${s});return c.toDataURL()})()`)).split(',')[1],'base64');
+ const S=[16,20,24,32,40,48,64,128,256],P=[];for(const s of S)P.push(await png(s));const h=Buffer.alloc(6+16*S.length);h.writeUInt16LE(1,2);h.writeUInt16LE(S.length,4);let o=h.length;P.forEach((p,i)=>{const b=6+16*i;h[b]=h[b+1]=S[i]%256;h.writeUInt16LE(1,b+4);h.writeUInt16LE(32,b+6);h.writeUInt32LE(p.length,b+8);h.writeUInt32LE(o,b+12);o+=p.length});
+ fs.writeFileSync(path.join(out,'icon.ico'),Buffer.concat([h,...P]));fs.writeFileSync(path.join(out,'icon.png'),P.at(-1));S.forEach((s,i)=>fs.writeFileSync(path.join(out,'i'+s+'.png'),P[i]));app.quit()});

@@ -1,0 +1,14 @@
+# личное: только эти папки и файлы попадают в репозиторий
+/*
+!/.gitignore
+!/README.md
+!/start.bat
+!/app/
+/app/bin/
+/app/cache/
+/app/window/
+/app/marks.json
+/app/videos.json
+/app/settings.json
+*.tmp
+*.log
